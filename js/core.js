@@ -3,7 +3,7 @@
 /* ===== Config (edit here) ===== */
 const CONFIG = {
   app: { name: "LifeKS", version: "v0.1.0", lastUpdated: "09/11/2026", footerLine: "Made for your life, one day at a time" },
-  collections: ["schedules", "tasks", "sleep", "wallets", "transactions", "loans", "debts", "educationFees", "notes", "goals", "habits", "challenges"],
+  collections: ["schedules", "tasks", "sleep", "wallets", "transactions", "loans", "debts", "educationFees", "shoppingTrips", "notes", "goals", "habits", "challenges"],
   currencies: { BDT: "৳", USD: "$", INR: "₹", EUR: "€" },
   defaultWallets: [
     { name: "Cash", type: "cash" }, { name: "bKash", type: "mobile" },
@@ -313,7 +313,7 @@ function setThemeMode(mode) {
 }
 
 /* ===== Routing and rendering ===== */
-const PAGE_ORDER = ["dashboard", "schedule", "tasks", "sleep", "finance", "wallets", "transactions", "debts", "fees", "notes", "goals", "challenges", "reports", "settings"];
+const PAGE_ORDER = ["dashboard", "schedule", "tasks", "sleep", "finance", "wallets", "transactions", "debts", "fees", "shopping", "notes", "goals", "challenges", "reports", "settings"];
 
 function showPage(name, { updateHash = true } = {}) {
   if (!PAGES[name]) name = "dashboard";

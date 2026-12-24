@@ -1,0 +1,18 @@
+{
+  "name": "LifeKS",
+  "short_name": "LifeKS",
+  "description": "Manage your time, money and everyday life.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f5",
+  "theme_color": "#c8223d",
+  "icons": [
+    {
+      "src": "img/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

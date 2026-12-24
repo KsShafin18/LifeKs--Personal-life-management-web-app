@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===== Settings, backup and data safety ===== */
-const BACKUP_FORMAT = { app: "LifeKS", schemaVersion: 3 };
+const BACKUP_FORMAT = { app: "LifeKS", schemaVersion: 4 };
 const CATEGORY_KINDS = [["income", "Income sources"], ["expense", "Expense categories"], ["schedule", "Schedule categories"], ["task", "Task categories"]];
 let storageInfo = null;
 
@@ -27,11 +27,12 @@ function downloadFile(filename, text, mime) {
 
 function validateBackup(obj) {
   if (!obj || typeof obj !== "object" || obj.app !== "LifeKS" || !obj.data || typeof obj.data !== "object") return "This file is not a LifeKS backup.";
-  if (![1, 2, 3].includes(obj.schemaVersion)) return "This backup was made by a newer version of LifeKS and can’t be restored here.";
+  if (![1, 2, 3, 4].includes(obj.schemaVersion)) return "This backup was made by a newer version of LifeKS and can’t be restored here.";
   const d = obj.data;
   for (const name of CONFIG.collections) {
     if (!Array.isArray(d[name])) {
-      if ((obj.schemaVersion === 1 && ["debts", "educationFees"].includes(name)) || (name === "challenges" && obj.schemaVersion < 3)) { d[name] = []; continue; }
+      if ((obj.schemaVersion === 1 && ["debts", "educationFees"].includes(name)) ||
+        (name === "challenges" && obj.schemaVersion < 3) || (name === "shoppingTrips" && obj.schemaVersion < 4)) { d[name] = []; continue; }
       return `The backup is missing “${name}”.`;
     }
     if (!d[name].every((r) => r && typeof r === "object" && typeof r.id === "string")) return `Some ${name} in the backup are damaged.`;
@@ -47,6 +48,13 @@ function validateBackup(obj) {
     validPayments(debt.payments, debt.principal))) return "Some debt records in the backup are damaged.";
   if (!d.educationFees.every((fee) => ["monthly", "semester", "custom"].includes(fee.type) && typeof fee.name === "string" && typeof fee.period === "string" && Number.isSafeInteger(fee.amount) && fee.amount > 0 &&
     validPayments(fee.payments, fee.amount))) return "Some university fee records in the backup are damaged.";
+  if (!d.shoppingTrips.every((trip) => typeof trip.title === "string" && typeof trip.storeName === "string" &&
+    ["active", "completed"].includes(trip.status) && !Number.isNaN(new Date(trip.createdAt).getTime()) &&
+    (trip.status === "active" ? trip.completedAt === null : !Number.isNaN(new Date(trip.completedAt).getTime())) &&
+    Array.isArray(trip.items) && trip.items.every((item) => item && typeof item.id === "string" && typeof item.name === "string" &&
+      typeof item.checked === "boolean" && (item.unavailable === undefined || typeof item.unavailable === "boolean") &&
+      !(item.checked && item.unavailable) && (item.price === null || item.price === undefined || (Number.isSafeInteger(item.price) && item.price >= 0))) &&
+    new Set(trip.items.map((item) => item.id)).size === trip.items.length)) return "Some shopping lists in the backup are damaged.";
   if (!d.challenges.every((challenge) => typeof challenge.title === "string" && challenge.title.trim() &&
     typeof challenge.emoji === "string" && challenge.emoji.trim() && validDateKey(challenge.startDate) &&
     (challenge.endedAt === null || (typeof challenge.endedAt === "string" && !Number.isNaN(new Date(challenge.endedAt).getTime()) &&
@@ -100,7 +108,7 @@ function readBackup(mode) {
       const merging = mode === "merge";
       askConfirm({
         title: merging ? "Add previous data?" : "Restore this backup?",
-        message: `It contains ${plural(d.transactions.length, "transaction")}, ${plural(d.schedules.length, "schedule item")}, ${plural(d.tasks.length, "task")}, ${plural(d.sleep.length, "sleep session")} and ${plural(d.notes.length, "note")}, exported ${fmtDateTime(parsed.exportedAt)}.${merging ? " New records will be added; matching IDs and your current data are kept." : " It replaces what is on this device now."} A safety copy of your current data is kept first.`,
+        message: `It contains ${plural(d.transactions.length, "transaction")}, ${plural(d.schedules.length, "schedule item")}, ${plural(d.tasks.length, "task")}, ${plural(d.sleep.length, "sleep session")}, ${plural(d.shoppingTrips.length, "shopping list")} and ${plural(d.notes.length, "note")}, exported ${fmtDateTime(parsed.exportedAt)}.${merging ? " New records will be added; matching IDs and your current data are kept." : " It replaces what is on this device now."} A safety copy of your current data is kept first.`,
         confirmLabel: merging ? "Add data" : "Restore", danger: false,
         onConfirm() {
           const safety = Store.write("preRestore", buildBackup());
@@ -156,7 +164,7 @@ function addPreviousData() { readBackup("merge"); }
 function clearAllData() {
   askConfirm({
     title: "Clear all LifeKS data?",
-    message: "This permanently deletes every schedule, task, sleep session, wallet, transaction, loan, debt, university fee record, note, goal, habit and challenge stored on this device. It can’t be undone. Export a backup first if you might want anything back.",
+    message: "This permanently deletes every schedule, task, sleep session, wallet, transaction, loan, debt, university fee record, shopping list, note, goal, habit and challenge stored on this device. It can’t be undone. Export a backup first if you might want anything back.",
     typeWord: "DELETE", confirmLabel: "Delete everything",
     onConfirm() {
       Store.dataKeys().forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });

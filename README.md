@@ -8,9 +8,9 @@ A personal life-management web app by Ks Shafin, built the same way as MY DTI: p
 
 ## Run it
 
-Open `index.html` in a modern browser. To deploy, upload the folder to Vercel (or any static host) as is. Keep the app on one address, because the browser stores data per address.
+For offline use, open the deployed HTTPS site once while online, wait for the “ready to use offline” message, then reopen the same address without internet. You can also serve the folder locally over `localhost` (service workers do not work from a `file://` URL). To deploy, upload the folder to Vercel (or any static host) as is. Keep the app on one address, because the browser stores data per address.
 
-Lucide icons and the DM Sans, Manrope and Dancing Script fonts load from CDNs. The app still works with system fonts if they are unavailable; icons would be missing.
+The app shell is cached on this device by a service worker; browser data remains local and does not sync. Lucide icons and the DM Sans, Manrope and Dancing Script fonts are optional CDN assets and are cached when available. The app uses system fonts if the custom fonts cannot load; icons may be missing if their CDN asset was not cached before going offline.
 
 ## What is inside
 
@@ -25,6 +25,7 @@ Lucide icons and the DM Sans, Manrope and Dancing Script fonts load from CDNs. T
 | Transactions | Full history with filters, edit and delete, CSV export |
 | Debt records | Track money owed to you or by you, repayments and outstanding balances separately from wallet transactions |
 | University fees | Set your university name and track monthly, semester and custom fees with payment history separately from wallet transactions |
+| Shopping lists | Make a market checklist, mark items unavailable, record purchased prices, check out, and view or print invoices |
 | Notes | Pin, tags, search, created and updated times |
 | Goals and habits | Daily habits with streaks and history, weekly and monthly goals |
 | 30-day challenges | Run multiple challenges at once, track start dates and progress on the dashboard, and keep ended challenges in your history |
@@ -69,7 +70,7 @@ The brief planned Supabase, sign-in and Row Level Security. This version has **n
 - `css/style.css` design tokens, layout, components, footer
 - `js/storage.js` safe LocalStorage layer
 - `js/core.js` config, data loading, `commit()`, helpers, dialogs, routing
-- `js/dashboard.js`, `schedule.js`, `tasks.js`, `sleep.js`, `finance.js`, `workspace.js`, `reports.js`, `settings.js` one file per area
+- `js/dashboard.js`, `schedule.js`, `tasks.js`, `sleep.js`, `finance.js`, `shopping.js`, `workspace.js`, `reports.js`, `settings.js` one file per area
 - `js/challenges.js` 30-day challenge tracking and history
 - `js/script.js` start-up
 - `docs/` original project brief and diagrams

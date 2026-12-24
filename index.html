@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#c8223d">
   <meta name="description" content="LifeKS: Manage Your Time. Track Your Money. Own Your Life.">
   <title>LifeKS</title>
+  <link rel="manifest" href="app.webmanifest">
   <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  <link rel="apple-touch-icon" href="img/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,9 +32,11 @@
   <script src="js/workspace.js" defer></script>
   <script src="js/challenges.js" defer></script>
   <script src="js/records.js" defer></script>
+  <script src="js/shopping.js" defer></script>
   <script src="js/reports.js" defer></script>
   <script src="js/settings.js" defer></script>
   <script src="js/script.js" defer></script>
+  <script src="js/offline.js" defer></script>
 </head>
 <body>
   <div id="appView" class="app-view">
@@ -52,6 +56,7 @@
         <button class="nav-item" data-page="transactions"><i data-lucide="receipt-text"></i><span>Transactions</span></button>
         <button class="nav-item" data-page="debts"><i data-lucide="hand-coins"></i><span>Debt records</span></button>
         <button class="nav-item" data-page="fees"><i data-lucide="graduation-cap"></i><span>University fees</span></button>
+        <button class="nav-item" data-page="shopping"><i data-lucide="shopping-cart"></i><span>Shopping lists</span></button>
       </nav>
       <div class="sidebar-label">YOUR MIND</div>
       <nav class="side-nav" aria-label="Workspace navigation">
@@ -85,6 +90,7 @@
         <section class="app-page is-hidden" id="page-transactions"></section>
         <section class="app-page is-hidden" id="page-debts"></section>
         <section class="app-page is-hidden" id="page-fees"></section>
+        <section class="app-page is-hidden" id="page-shopping"></section>
         <section class="app-page is-hidden" id="page-notes"></section>
         <section class="app-page is-hidden" id="page-goals"></section>
         <section class="app-page is-hidden" id="page-challenges"></section>
@@ -112,6 +118,7 @@
       <button class="button button-outline" data-page="transactions"><i data-lucide="receipt-text"></i> Transactions</button>
       <button class="button button-outline" data-page="debts"><i data-lucide="hand-coins"></i> Debt records</button>
       <button class="button button-outline" data-page="fees"><i data-lucide="graduation-cap"></i> University fees</button>
+      <button class="button button-outline" data-page="shopping"><i data-lucide="shopping-cart"></i> Shopping lists</button>
       <button class="button button-outline" data-page="notes"><i data-lucide="notebook-pen"></i> Notes</button>
       <button class="button button-outline" data-page="goals"><i data-lucide="target"></i> Goals &amp; habits</button>
       <button class="button button-outline" data-page="challenges"><i data-lucide="trophy"></i> 30-day challenges</button>
