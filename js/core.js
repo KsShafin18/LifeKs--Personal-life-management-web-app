@@ -3,6 +3,7 @@
 /* ===== Config (edit here) ===== */
 const CONFIG = {
   app: { name: "LifeKS", version: "v0.1.0", lastUpdated: "09/11/2026", footerLine: "Made for your life, one day at a time" },
+  features: { sleepTracker: false },
   collections: ["schedules", "tasks", "sleep", "wallets", "transactions", "loans", "debts", "educationFees", "shoppingTrips", "notes", "goals", "habits", "challenges"],
   currencies: { BDT: "৳", USD: "$", INR: "₹", EUR: "€" },
   defaultWallets: [
@@ -315,8 +316,12 @@ function setThemeMode(mode) {
 /* ===== Routing and rendering ===== */
 const PAGE_ORDER = ["dashboard", "schedule", "tasks", "sleep", "finance", "wallets", "transactions", "debts", "fees", "shopping", "notes", "goals", "challenges", "reports", "settings"];
 
+function isPageEnabled(name) {
+  return name !== "sleep" || CONFIG.features.sleepTracker;
+}
+
 function showPage(name, { updateHash = true } = {}) {
-  if (!PAGES[name]) name = "dashboard";
+  if (!PAGES[name] || !isPageEnabled(name)) name = "dashboard";
   appState.page = name;
   PAGE_ORDER.forEach((p) => byId("page-" + p).classList.toggle("is-hidden", p !== name));
   $$(".nav-item, .mobile-nav-item[data-page]").forEach((el) => el.classList.toggle("is-active", el.dataset.page === name));
@@ -388,7 +393,9 @@ function initEvents() {
   byId("themeToggle").addEventListener("click", () => setThemeMode(resolvedTheme(themeMode()) === "dark" ? "light" : "dark"));
   window.addEventListener("hashchange", () => {
     const name = location.hash.replace(/^#\//, "");
-    if (PAGES[name] && name !== appState.page) showPage(name, { updateHash: false });
+    if (!PAGES[name] || !isPageEnabled(name)) {
+      if (appState.page !== "dashboard" || location.hash) showPage("dashboard");
+    } else if (name !== appState.page) showPage(name, { updateHash: false });
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themeMode() === "system") applyTheme("system"); });
   $$("dialog").forEach((dlg) => dlg.addEventListener("click", (event) => { if (event.target === dlg) dlg.close(); }));

@@ -87,13 +87,6 @@ PAGES.reports = {
       <div class="grid grid-2"><div class="card"><div class="card-head"><h2>Balance history</h2></div>${sparkline(balances)}</div>
         <div class="card"><div class="card-head"><h2>Lending &amp; borrowing now</h2></div><div class="stat-row"><div class="stat"><small>Owed to you</small><strong class="pos">${fmtMoney(receivable)}</strong></div><div class="stat"><small>You owe</small><strong class="neg">${fmtMoney(payable)}</strong></div></div><p class="muted" style="margin:0;font-size:12px">Loans and repayments are kept separate from income and expenses.</p></div></div>`;
 
-    const sleepDays = days.filter((d) => sleepTotal(d) > 0);
-    const sleepSessions = db.sleep.filter((s) => s.end && isoDay(s.start) >= days[0] && isoDay(s.start) <= days[days.length - 1]);
-    const sleepAvg = sleepDays.length ? sleepDays.reduce((s, d) => s + sleepTotal(d), 0) / sleepDays.length : 0;
-    const sleep = `<div class="card"><div class="card-head"><h2>Sleep</h2></div>
-      <div class="stat-row"><div class="stat"><small>Average per day logged</small><strong>${sleepDays.length ? fmtDur(sleepAvg) : "No data"}</strong></div><div class="stat"><small>Finished sessions</small><strong>${sleepSessions.length}</strong></div><div class="stat"><small>Days logged</small><strong>${sleepDays.length}</strong></div></div>
-      ${sleepDays.length ? dualBars(days, (d) => sleepTotal(d) / 60000, null) : emptyCard("No finished sleep sessions in this range.")}<p class="muted" style="margin:8px 0 0;font-size:12px">Bar height is total minutes of finished sleep. Ongoing sessions are excluded.</p></div>`;
-
     const doneTasks = db.tasks.filter((t) => t.status === "completed" && t.completedAt && isoDay(t.completedAt) >= days[0] && isoDay(t.completedAt) <= days[days.length - 1]).length;
     const open = db.tasks.filter(isOpenTask);
     const pastDays = days.filter((d) => d <= todayKey());
@@ -107,6 +100,6 @@ PAGES.reports = {
       <div class="stat-row"><div class="stat"><small>Tasks completed</small><strong class="pos">${doneTasks}</strong></div><div class="stat"><small>Tasks pending now</small><strong>${open.filter((t) => !isOverdue(t)).length}</strong></div><div class="stat"><small>Overdue now</small><strong class="${open.some(isOverdue) ? "neg" : ""}">${open.filter(isOverdue).length}</strong></div>
         <div class="stat"><small>Schedule completion</small><strong>${occs.length ? Math.round((occDone / occs.length) * 100) + "%" : "No data"}</strong></div><div class="stat"><small>Habit check-ins</small><strong>${habitChecks}</strong></div><div class="stat"><small>Goal progress now</small><strong>${goalPct === null ? "No goals" : goalPct + "%"}</strong></div></div>
       <h3 class="group-title">Tasks completed per week (last 4 weeks)</h3>${hbars(weekly, (v) => String(v))}</div>`;
-    return header + `<div class="stack">${finance}${sleep}${productivity}</div>`;
+    return header + `<div class="stack">${finance}${productivity}</div>`;
   }
 };

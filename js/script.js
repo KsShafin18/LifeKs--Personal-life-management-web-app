@@ -31,7 +31,7 @@ function init() {
   updateNavCounts();
   refreshIcons();
   const fromHash = location.hash.replace(/^#\//, "");
-  showPage(PAGES[fromHash] ? fromHash : "dashboard");
+  showPage(PAGES[fromHash] && isPageEnabled(fromHash) ? fromHash : "dashboard");
   updateLiveText();
   setInterval(tick, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.querySelector("dialog[open]")) renderPage(); });
